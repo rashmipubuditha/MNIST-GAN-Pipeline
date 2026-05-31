@@ -88,17 +88,3 @@ A CPU run is technically supported but will be very slow (multiple hours for GAN
 | Epochs (GAN)    | 30                              | Enough for crisp digits without diminishing returns                   |
 | Curation method | Top-k per class by C confidence | Reproducible, no manual labeling; trade-off accepted vs. hand-picking |
 | Classifier      | 2-conv CNN                      | Light, fast, well above 99% on MNIST -- avoids confounding evaluation |
-
----
-
-### Zip contents checklist
-
-After the zip is built it should contain:
-
-- [ ] `work.ipynb`
-- [ ] `README.md`
-- [ ] `answers.md` (with all `<fill in after running>` placeholders replaced)
-- [ ] `G.pkl`, `D.pkl`, `C.pkl`
-- [ ] `grid_100.png`
-- [ ] `gan_training_log.csv`, `classifier_training_log.csv`
-- [ ] `Fake_Digits/0/` … `Fake_Digits/9/`, each with 10 `<index>.png` + 10 `<index>.txt` pairs (200 files in total under `Fake_Digits/`)
