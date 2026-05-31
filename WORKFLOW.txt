@@ -1,0 +1,154 @@
+==============================================================
+ GAN-MNIST ASSIGNMENT — WORKFLOW EXPLAINED SIMPLY
+==============================================================
+
+WHAT IS THIS ASSIGNMENT ABOUT?
+------------------------------
+The goal is to teach a computer to DRAW handwritten digits (0-9)
+by itself, then check how "real" those drawings look.
+
+We do this in four connected steps. Everything runs inside one
+notebook (work.ipynb) on Google Colab with a GPU.
+
+The four big ideas:
+  1. GAN        -> teaches the computer to draw fake digits
+  2. CLASSIFIER -> a judge that recognizes which digit an image is
+  3. FAKE SET   -> the best fake digits, picked by the judge
+  4. COMPARE    -> how well the judge does on REAL vs FAKE digits
+
+
+--------------------------------------------------------------
+ THE WORKFLOW, STEP BY STEP
+--------------------------------------------------------------
+
+STEP 1 — TRAIN THE GAN (the digit artist)
+.........................................
+A GAN is two networks playing a game:
+
+  * GENERATOR (G): starts with random noise and tries to
+    turn it into a 28x28 picture of a digit.
+  * DISCRIMINATOR (D): looks at a picture and guesses
+    "real digit" or "fake digit".
+
+They train against each other for ~30 rounds (epochs):
+  - D gets better at spotting fakes.
+  - G gets better at fooling D.
+After training, G can produce believable digit images.
+
+  INPUT : 60,000 real MNIST digit images
+  OUTPUT: trained generator (G.pkl) + discriminator (D.pkl)
+          + a per-epoch accuracy table (used for quiz Q3)
+
+
+STEP 2 — TRAIN THE CLASSIFIER (the judge)
+.........................................
+Separately, we train a small CNN called C that simply looks
+at a digit image and says which number it is (0-9).
+
+  INPUT : the same 60,000 real MNIST images (with labels)
+  OUTPUT: trained classifier (C.pkl), ~99% accurate
+          + per-epoch accuracy table (quiz Q6)
+          + accuracy on the full test set (quiz Q7)
+
+
+STEP 3 — BUILD THE FAKE DIGIT SET "S1" (curation)
+.................................................
+Now we combine the two:
+
+  1. Ask the Generator G to draw ~1000 random fake digits.
+  2. Show each fake to the Classifier C.
+  3. For each digit 0-9, keep only the 10 fakes that C is
+     MOST confident about. -> 100 best fakes total (10 per class).
+
+This is automatic — no human hand-picks the images.
+Each kept fake is saved as an image PLUS the noise vector
+(latent z) that created it, named <label>/<index>.png and
+<label>/<index>.txt (e.g. 7/057.png + 7/057.txt).
+
+  OUTPUT: Fake_Digits/ folder (0/ ... 9/), 10 images each
+          + grid_100.png, a 10x10 picture of 100 samples (quiz Q4)
+
+
+STEP 4 — COMPARE REAL vs FAKE (the experiment)
+..............................................
+We test the judge (C) on two small sets of 100 images each:
+
+  * S0 = 100 RANDOM REAL digits from MNIST test set
+  * S1 = the 100 CURATED FAKE digits from Step 3
+
+We measure the classification ERROR on each:
+  - S0 error (quiz Q8): expected to be very low (~1%),
+    because these are real and C was trained on real digits.
+  - S1 error (quiz Q9): usually a bit higher, because fake
+    digits live on a slightly different "look" than real ones.
+
+The difference between S0 and S1 tells us how convincing the
+GAN's digits really are (discussed in quiz Q10).
+
+
+--------------------------------------------------------------
+ BONUS WRITE-UP (Step 5, no coding)
+--------------------------------------------------------------
+Quiz Q11 asks how to make G draw a SPECIFIC digit on demand
+(e.g. "draw me a 7"), while keeping G frozen/unchanged.
+The idea: add a small encoder E that turns a label into the
+right noise vector to feed into G. This is explained with a
+diagram in answers.md — it is design/theory only.
+
+
+--------------------------------------------------------------
+ WHAT YOU END UP WITH (the deliverables)
+--------------------------------------------------------------
+After running work.ipynb top-to-bottom in Colab:
+
+  - G.pkl, D.pkl, C.pkl ........ trained models
+  - grid_100.png .............. 10x10 grid of fake digits
+  - Fake_Digits/ .............. 100 curated fakes (+ latents)
+  - training log CSV files .... per-epoch numbers
+  - answers.md ................ written quiz answers
+  All bundled into GAN_MNIST_submission.zip
+
+
+--------------------------------------------------------------
+ HOW TO SUBMIT
+--------------------------------------------------------------
+  1. Open work.ipynb in Google Colab, set runtime to T4 GPU.
+  2. Run all cells in order (~25-40 minutes).
+  3. Copy the printed accuracy numbers into answers.md
+     (replace every "<fill in after running>" placeholder).
+  4. Make the Colab notebook public ("Anyone with link can view")
+     and copy the link -> that is quiz Q1.
+  5. On Moodle: paste each answer, upload grid_100.png,
+     and upload GAN_MNIST_submission.zip.
+
+
+--------------------------------------------------------------
+ QUICK FLOW DIAGRAM
+--------------------------------------------------------------
+
+   Real MNIST digits
+          |
+     +----+----------------------------+
+     |                                 |
+     v                                 v
+  TRAIN GAN                       TRAIN CLASSIFIER
+  (G + D)                              (C)
+     |                                 |
+     v                                 |
+  Generator G                          |
+     |                                 |
+     |  draw ~1000 fakes               |
+     +-------------------> judged by ->C  (keep top 10/class)
+                                       |
+                                       v
+                              Fake set S1 (100 fakes)
+                                       |
+        Real set S0 (100 reals) ----+  |
+                                    v  v
+                              C classifies both
+                                       |
+                                       v
+                          Compare S0 error vs S1 error
+                                  (conclusions)
+
+==============================================================
